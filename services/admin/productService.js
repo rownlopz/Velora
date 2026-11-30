@@ -64,11 +64,23 @@ const validateProduct = (name, categoryId, imagePaths, variants) => {
     if (!Array.isArray(variants) || variants.length === 0) return "At least one product variant is required";
 
     const seenSkus = new Set();
+    const seenCombinations = new Set();
     for (const v of variants) {
         if (!v.sku || !v.sku.trim()) return "Every variant needs a SKU";
         const sku = v.sku.trim().toUpperCase();
         if (seenSkus.has(sku)) return `Duplicate SKU in this product: ${sku}`;
         seenSkus.add(sku);
+
+        const color = (v.color || "").trim().toLowerCase();
+        const size = (v.size || "").trim().toLowerCase();
+        const comboKey = `${color}__${size}`;
+
+        if (seenCombinations.has(comboKey)) {
+        const displayColor = (v.color || "").trim() || "Default";
+        const displaySize = (v.size || "").trim() || "Default";
+        return `Duplicate variant found: combination of Color "${displayColor}" and Size "${displaySize}" already exists.`;
+        }
+        seenCombinations.add(comboKey);
 
         const regularPrice = Number(v.regularPrice);
         if (!regularPrice || regularPrice <= 0) return `Variant ${sku}: valid regular price required`;

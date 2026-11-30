@@ -418,9 +418,13 @@
             }
 
             const seenSkus = new Set();
+            const seenCombinations = new Set();
+
             for (let i = 0; i < variantRows.length; i++) {
                 const row = variantRows[i];
                 const skuInput = row.querySelector('input[name*="[sku]"]');
+                const colorInput = row.querySelector('input[name*="[color]"]');
+                const sizeInput = row.querySelector('input[name*="[size]"]');
                 const regPriceInput = row.querySelector('input[name*="[regularPrice]"]');
                 const salePriceInput = row.querySelector('input[name*="[salePrice]"]');
                 const stockInput = row.querySelector('input[name*="[stock]"]');
@@ -440,6 +444,21 @@
                     return;
                 }
                 seenSkus.add(sku);
+
+                const color = colorInput ? colorInput.value.trim().toLowerCase() : '';
+                const size = sizeInput ? sizeInput.value.trim().toLowerCase() : '';
+                const comboKey = `${color}__${size}`;
+
+                if (seenCombinations.has(comboKey)) {
+                const displayColor = colorInput ? colorInput.value.trim() : '';
+                const displaySize = sizeInput ? sizeInput.value.trim() : '';
+                const label = [displayColor, displaySize].filter(Boolean).join(' / ') || 'Default';
+                const msg = `Duplicate variant found: (${label}). Each variant must have a unique Color and Size combination.`;
+                showAdminToast(msg, 'error');
+                if (colorInput) colorInput.focus();
+                return;
+                }
+                seenCombinations.add(comboKey);
 
                 const regPrice = Number(regPriceInput ? regPriceInput.value : 0);
                 if (!regPrice || regPrice <= 0) {
